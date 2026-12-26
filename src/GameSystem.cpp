@@ -61,16 +61,23 @@ bool GameSystem::Map::Import(QString Filename){
     if (file.open(QIODevice::ReadOnly)){
         char buf[1024]={};
         int calm=0;
+
         while(file.readLine(buf,1024) != -1){
             QString str = QString::fromLatin1(buf);
             str.replace("\r","");
             str.replace("\n","");
 
             //マップ名
-            if(str[0]=='N')name = str.remove(0,2);
-            //ターン数
-            if(str[0]=='T')turn = str.remove(0,2).toInt();
+            if(str[0]=='N'){
+                name = str.remove(0,2);
+                continue;
+            }
 
+            //ターン数
+            if(str[0]=='T'){
+                turn = str.remove(0,2).toInt();
+                continue;
+            }
 
             //マップ
             if(str[0]=='D'){
@@ -82,6 +89,7 @@ bool GameSystem::Map::Import(QString Filename){
                 size.setX(vec.size());
                 field[calm] = vec;
                 calm++;
+                continue;
             }
 
             //チーム初期位置
@@ -89,6 +97,7 @@ bool GameSystem::Map::Import(QString Filename){
                 if(str[0]==GameSystem::TEAM_PROPERTY::getTeamName(static_cast<GameSystem::TEAM>(i)).at(0)){
                     QStringList list = str.remove(0,2).split(",");
                     team_first_point[i] = QPoint(list[0].toInt(),list[1].toInt());
+                    continue;
                 }
             }
         }
